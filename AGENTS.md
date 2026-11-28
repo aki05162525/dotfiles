@@ -12,6 +12,7 @@ dotfiles/
 ├─ flake.lock
 ├─ README.md
 ├─ AGENTS.md
+├─ CLAUDE.md              # @AGENTS.md を import
 ├─ memo.md                # 作業中のTODOメモ(git 管理外、任意)
 ├─ lefthook.yml           # ローカル git hook(pre-commit)
 ├─ stylua.toml            # Lua フォーマッタ設定(2スペース字下げ)
@@ -44,15 +45,14 @@ dotfiles/
 │  │  └─ starship.toml
 │  ├─ wezterm/default.nix # WezTerm 反映(macOS symlink / WSL2 コピー activation)
 │  └─ ...
-├─ wezterm/               # WezTerm 設定の実体(switch で各 OS へ反映)
-│  ├─ wezterm.lua
-│  ├─ appearance.lua
-│  ├─ keys.lua
-│  ├─ platform.lua
-│  ├─ workspace.lua
-│  ├─ workspace.local.lua.example
-│  └─ loader.lua
-└─ (scripts なし: WezTerm の Windows 側反映は home-manager switch に統合済み)
+└─ wezterm/               # WezTerm 設定の実体(switch で各 OS へ反映)
+   ├─ wezterm.lua
+   ├─ appearance.lua
+   ├─ keys.lua
+   ├─ platform.lua
+   ├─ workspace.lua
+   ├─ workspace.local.lua.example
+   └─ loader.lua
 ```
 
 ## 設定ファイル分割の方針
@@ -60,7 +60,7 @@ dotfiles/
 ツールごとに `home-manager/<tool>/default.nix` のフォルダ構成で分割し、`home.nix` の `imports` で取り込む。フォルダ名だけで `default.nix` が自動的に読まれる。
 
 ```nix
-# home.nix
+# home.nix(抜粋)
 { pkgs, ... }:
 {
   imports = [
@@ -72,14 +72,14 @@ dotfiles/
     ./zsh
   ];
 
-  # 共通設定はここに残す(home.username, home.stateVersion, home.packages 等)
+  # 共通設定はここに残す(home.stateVersion, home.packages 等)。home.username / homeDirectory は flake.nix の mkHome が注入する
 }
 ```
 
 各モジュールは独立した Nix モジュールとして書く。
 
 ```nix
-# mise/default.nix
+# mise/default.nix(抜粋)
 { ... }:    # pkgs を使わないモジュールは { ... }: でOK
 {
   programs.mise = {
@@ -197,7 +197,7 @@ lockfile(`~/.apm/apm.lock.yaml`)はマシンごとに APM が書き換えるの�
 
 ## フォーマット
 
-`flake.nix` の `formatter` に nixfmt(公式フォーマッタ)を定義済み。変更後はリポジトリルートで実行する。
+`flake.nix` の `formatter` に nixfmt-tree(nixfmt でリポジトリを再帰的に整形する)を定義済み。変更後はリポジトリルートで実行する。
 
 ```sh
 nix fmt
