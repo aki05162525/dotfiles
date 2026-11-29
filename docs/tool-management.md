@@ -20,9 +20,10 @@ Nix (Home Manager)
 | レイヤー | 役割 | 何を管理するか | 設定場所 |
 |---|---|---|---|
 | Nix (Home Manager) | グローバルCLIツールの導入と設定の宣言的管理 | mise本体, git, gh, direnv, starship など | `~/dotfiles/home-manager/` |
-| mise | 言語ランタイムのバージョン管理 | Node, Go, Python, Terraform など | グローバル: `~/.config/mise/config.toml` (Nix管理) / プロジェクト: `.tool-versions` |
+| mise | 言語ランタイムのバージョン管理 | Node, Go, Python, Terraform など | グローバル: `~/.config/mise/config.toml` ([`home-manager/mise/default.nix`](../home-manager/mise/default.nix) から Nix 管理) / プロジェクト: `.tool-versions` |
 | corepack | pnpm / yarn のバージョン管理 | pnpm, yarn のバージョン | プロジェクトの `package.json` の `packageManager` フィールド |
 | direnv | プロジェクト別の環境変数 | DATABASE_URL, API_KEY など | プロジェクトの `.envrc` |
+| uv tool / APM | Python CLI / 共通 Agent Skills | `apm-cli`、全プロジェクト共通スキル | 宣言: `apm/apm.yml` / 導入先: `~/.claude/skills/`・`~/.agents/skills/`・`~/.gemini/antigravity-cli/skills/` |
 | 各パッケージマネージャ (pnpm, npm, cargo, go等) | プロジェクト依存ライブラリ | npm パッケージ, crate など | プロジェクトの `package.json`, `Cargo.toml` など |
 
 ## なぜこの構造か
@@ -37,7 +38,7 @@ corepack に任せる。`package.json` の `packageManager` でバージョン�
 
 ### Node
 
-mise で管理し、プロジェクトごとの `.tool-versions` を git で共有する。Nix の devShell でも切り替えられるが、この構成では `.tool-versions` を使う。
+mise で管理し、プロジェクトごとの `.tool-versions` を git で共有する。Nix の devShell でも切り替えられるが、この構成では `.tool-versions` を使う。グローバルのランタイムは `~/.config/mise/config.toml` が読み取り専用の Nix symlink のため、`mise use -g` ではなく [`home-manager/mise/default.nix`](../home-manager/mise/default.nix) を編集する。
 
 ### グローバル CLI
 

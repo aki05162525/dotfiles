@@ -15,8 +15,8 @@ WSL2 マシンは複数あり、同じ Home Manager 構成 (`akihiro@wsl`) を�
 | ホスト名 | 構成 | OS | 状態 |
 |---|---|---|---|
 | `2022-X0213` | `takagi@mac` | macOS / Apple Silicon | 完了 (2026-10-22)。2026-10-26 に Determinate Nix 3.24.1 へ更新し、Nix の TLS 拒否を確認。2026-10-29 に mise 2026.10.17 を適用し、要求バージョンに到達。curl と Nix の TLS 拒否も再確認 |
-| `minipc` | `akihiro@wsl` | WSL2 Ubuntu 24.04 | 2026-10-29 に mise 2026.10.17 を適用し、要求バージョンに到達。curl の TLS 拒否も再確認 |
-| `aki-thinkpad` | `akihiro@wsl` | WSL2 Ubuntu 24.04 | 完了 (2026-10-22)。2026-10-26 に uv 更新と TLS 拒否を確認。mise はこのマシンでの更新待ち (修正版は lock に反映済み) |
+| `minipc` | `akihiro@wsl` | WSL2 Ubuntu 24.04 | 完了 (2026-10-29)。mise 2026.10.17 を適用し、要求バージョンに到達。curl の TLS 拒否も再確認 |
+| `aki-thinkpad` | `akihiro@wsl` | WSL2 Ubuntu 24.04 | 一部未完 (最終確認 2026-10-26)。2026-10-22 に ca-certificates 更新・TLS 拒否・ランタイム更新、2026-10-26 に uv 更新を確認済み。mise 2026.10.17 はこのマシンで未適用、残る emSign 3 枚を手で消すべきかは未確認 |
 
 作業後は `hostname` ごとの行を更新する。ホストの行がなければ追加する。
 
@@ -115,7 +115,7 @@ mise install node@24 go@1.26 python@3.14
 | uv | 0.13.4 | Nix (下記参照) |
 | mise | 2026.10.17 | Nix (下記参照) |
 
-Rust を使っているマシンでは `rustup self update && rustup update` も実行する。
+Rust を使っているマシンでは mise の shim 競合を避けるため絶対パスで `"$HOME/.cargo/bin/rustup" self update && "$HOME/.cargo/bin/rustup" update` を実行する。
 
 ### 5. 検証
 
@@ -134,7 +134,8 @@ openssl crl2pkcs7 -nocrl -certfile /etc/ssl/certs/ca-certificates.crt \
   | openssl pkcs7 -print_certs -noout \
   | grep -E 'emSign|AAA Certificate Services'
 
-# 残っていたら /etc/ca-certificates.conf の該当行の先頭に "!" を付けて無効化
+# emSign_ECC_Root_CA_-_G3.crt が残っていた場合の例(/etc/ca-certificates.conf の行頭に "!" を付けて無効化)
+# 他のルートが残っていた場合は一覧の該当名に合わせて個別に確認・無効化する
 sudo sed -i 's#^mozilla/emSign_ECC_Root_CA_-_G3.crt#!&#' /etc/ca-certificates.conf
 sudo update-ca-certificates --fresh
 ```
@@ -166,8 +167,7 @@ gh api repos/NixOS/nixpkgs/compare/nixos-unstable...7acaf38 --jq .status
 cd ~/dotfiles && nix flake update nixpkgs home-manager && home-manager switch --flake .#<構成>
 ```
 
-`herdr` を対象から外しているのは、2026-10-26 時点で `nix flake update` が herdr を
-現行の lock より古いコミットへ戻してしまうため。GitHub API のレート制限で
+`herdr` を対象から外しているのは、2026-10-26 時点で GitHub キャッシュにより `nix flake update` が herdr を現行の lock より古いコミットへ戻す事象があったため(upstream が先頭を進めば通常の `nix flake update` も機能する)。GitHub API のレート制限で
 「using cached version」と出たら、更新は古いキャッシュで行われている。その場合は
 `NIX_CONFIG="access-tokens = github.com=$(gh auth token)"` を付けて実行し直す。
 

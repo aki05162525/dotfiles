@@ -107,15 +107,15 @@ home-manager switch --flake .#takagi@mac   # macOS (Apple Silicon)
 ```
 
 ホスト別の構成は `flake.nix` の `homeConfigurations` で定義している。
-新しいマシンを足すときは `"<username>@<host>" = mkHome { system = ...; username = ...; };` を1行追加する(homeDirectory は OS から自動導出)。
+新しいマシンを足すときは、既存の構成を共有できる場合(例: 同じ OS・ユーザー・設定の WSL2 マシンが `akihiro@wsl` を共有する場合)は追加不要。別構成が要るときだけ `"<username>@<host>" = mkHome { system = ...; username = ...; };` を1行追加する(homeDirectory は OS から自動導出)。
 
-新規 `.nix` ファイルを追加した場合は必ず `git add` してから switch すること(Nix flake は git tracked なファイルしか見ない)。
+新規ファイル(`.nix` や参照スクリプト等)を追加した場合は必ず `git add` してから switch すること(Nix flake は git tracked なファイルしか見ない)。
 
 ## WezTerm 設定の更新手順
 
 WezTerm の設定は `wezterm/` で管理し、`home-manager/wezterm/default.nix` で各 OS へ反映する。
 
-- WSL2: `home-manager switch` のたびに `weztermWslConfig` activation が `wezterm/*.lua` を Windows 側 `%USERPROFILE%\.config\wezterm` へミラーコピーし、`~/.wezterm.lua` を生成する。`\\wsl.localhost` 越しの参照は遅く不安定なことがあるため、コピーを使う。
+- WSL2: `home-manager switch` のたびに `weztermWslConfig` activation([home-manager/wezterm/sync-wsl.sh](home-manager/wezterm/sync-wsl.sh))が `wezterm/*.lua` を Windows 側 `%USERPROFILE%\.config\wezterm` へミラーコピーし、`~/.wezterm.lua` を生成する。`\\wsl.localhost` 越しの参照は遅く不安定なことがあるため、コピーを使う。
 - macOS: `home-manager switch` で `~/.config/wezterm` をリポジトリの `wezterm/` へ symlink する。
 
 編集後は WSL2 では `home-manager switch` を実行してから、macOS ではそのまま WezTerm をリロードする(Ctrl+Shift+R)。
@@ -136,8 +136,8 @@ WSL2 の `weztermWslConfig` activation は次の条件で動作する。
 - WSL ランタイム判定(`/proc/version`)でガードし、非 WSL の Linux と macOS では何もしない。
 - Windows ホームは取得と変換の成功を確認し、空文字や相対パス、存在しないディレクトリならコピーをスキップする。
 - dry-run ではコピー先の作成、更新、削除と bootstrap の生成を行わない。
-- `wezterm/*.lua`(`loader.lua` と `*.example` は除く)を `%USERPROFILE%\.config\wezterm` へコピーし、内容が同じファイルは書き込まない(`cmp` で冪等)。
-- `~/.wezterm.lua` は dotfiles 生成物(`WEZTERM_DOTFILES_CONFIG_DIR` 署名を含むファイル)のときだけ更新し、手書きの無関係なファイルは上書きしない。
+- `wezterm/*.lua`(`loader.lua` と `*.example` は除く)を `%USERPROFILE%\.config\wezterm` へ同一ファイルシステム上の一時ファイル経由で原子的に置き換え、内容が同じファイルは書き込まない(`cmp` で冪等)。
+- `~/.wezterm.lua` は dotfiles 生成物(現行ヘッダまたは旧 UNC 形式の署名と一致する通常ファイル)のときだけ更新し、手書きの無関係なファイルや symlink・ディレクトリ・特殊ファイルは上書きしない。
 - activation は最小 PATH で走るため、`wslpath` / `cmd.exe` は絶対パスで呼ぶ。
 
 `workspace.local.lua` もコピー対象になる。Windows 側では編集せず、`wezterm/` 内で管理する。
@@ -152,6 +152,7 @@ WSL2 の `weztermWslConfig` activation は次の条件で動作する。
 - `model` / `effortLevel` / `autoCompactWindow` / `modelSettings` は設定せず、プランの推奨モデルとモデルごとの既定値に従う。タスクを切り替えるときは `/clear`、圧縮するときは `/compact <指示>` を使う。
 - `/effort` や `/autocompact` はセッション中の調整用。これらは `modelSettings` にモデル名単位で書き戻すが、共有設定には取り込まない(差分が出たら破棄する)。
 - `~/.claude/settings.local.json` はユーザー全体の設定としては読まれない(`~` で起動したときのプロジェクトローカル扱い)。`enabledPlugins` など常に効かせたい設定は `settings.json` 側に書く。
+- `skipDangerousModePermissionPrompt: true` は意図的に共有設定へ入れている(bypass モード選択時の確認ダイアログ省略用であり、ディレクトリの信頼境界とは別)。
 - 全プロジェクト共通スキルについては下の「AI CLI skills の管理」を参照。
 
 ## AI CLI の信頼ディレクトリ
@@ -187,12 +188,12 @@ lockfile(`~/.apm/apm.lock.yaml`)はマシンごとに APM が書き換えるの�
 実行用の manifest は `~/.apm/` にコピーする。APM が更新するため、読み取り専用の Nix store へのリンクにしない。
 導入と更新の手順は [docs/setup.md](docs/setup.md) を参照。
 
-- Claude Code と Codex 向けに `yomiyasu`、explainer 系の5スキル、`eli5` を導入する。取得元と固定コミットは skills リポジトリの `packages/<名前>/apm.yml` を参照。
-- スキルの配置先は `~/.claude/skills/<名前>/` と `~/.agents/skills/<名前>/`。本体とキャッシュは dotfiles にコミットしない。
+- Claude Code、Codex、Antigravity CLI(`agy`)向けに `yomiyasu`、`tsuzuri`、explainer 系の5スキル、`eli5` を導入する。取得元と固定コミットは skills リポジトリの `packages/<名前>/apm.yml` を参照。
+- スキルの配置先は `~/.claude/skills/<名前>/`、`~/.agents/skills/<名前>/`、`~/.gemini/antigravity-cli/skills/<名前>/`。本体とキャッシュは dotfiles にコミットしない。
 - Home Manager はスキルのリンクを作らない。
 - 自作スキルと外部スキルの配布用依存セットは [aki05162525/skills](https://github.com/aki05162525/skills) で管理する。用途と導入方法は同リポジトリの README を参照し、dotfiles に重複して記録しない。
 - プロジェクト固有の依存は各プロジェクトの `apm.yml` と `apm.lock.yaml` に置く。
-- yomiyasu は明示して依頼するときに使う。全プロジェクトへの配置を、全応答での自動適用とは扱わない。
+- yomiyasu と tsuzuri は明示して依頼するときに使う。全プロジェクトへの配置を、全応答での自動適用とは扱わない。
 - explainer 系と eli5 は名前を指定して使う。指定されたスキルの手順で必要な関連スキルも利用できる。起動条件は共通指示 `agents/AGENTS.md` で定める。
 
 ## フォーマット

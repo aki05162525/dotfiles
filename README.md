@@ -6,13 +6,15 @@ Home Manager (flake構成) で管理する個人 dotfiles。WSL2 (Ubuntu) と ma
 
 - [セットアップ手順](docs/setup.md)
 - [ツール管理の役割分担](docs/tool-management.md)
+- [キーボード操作メモ](docs/keybindings.md)
 
 ## コマンド
 
 ```sh
-# 設定の反映(新規 .nix は git add してから)
+# 設定の反映(新規 .nix 等は git add してから)
 home-manager switch --flake .#akihiro@wsl   # WSL2
 home-manager switch --flake .#takagi@mac    # macOS
+hms                                         # 適用後のシェルから実行できるショートカット
 
 # flake の更新
 nix flake update

@@ -12,7 +12,7 @@ Home Manager (flake構成) を使う。`flake.nix` の `homeConfigurations` に 
 
 次のツールと設定は Home Manager で導入する。
 
-- CLI: `git`, `gh`, `jq`, `ripgrep`, `uv`, `trufflehog`, `supabase`, `op`, `herdr`, `mpg123`
+- CLI: `git`, `gh`, `awscli2`(`aws`), `jq`, `ripgrep`, `uv`, `trufflehog`, `supabase`, `op`, `herdr`, `mpg123`
 - Linux 専用: `net-tools`, `wsl-open`
 - shell: `zsh`, `starship`, `fzf`, `direnv`
 - 開発補助: `mise`, `lefthook`, `shellcheck`, `stylua`, `nixfmt`
@@ -43,6 +43,8 @@ nix run nixpkgs#git -- clone https://github.com/aki05162525/dotfiles.git ~/dotfi
 ```
 
 ## 3. Home Manager を初回適用
+
+WSL2 では `weztermWslConfig` が Windows 側 `%USERPROFILE%\.config\wezterm` にミラーコピーし、リポジトリの `wezterm/` に存在しない `*.lua` を削除する。既存の手書き設定がある場合は初回 switch 前にバックアップしておく。
 
 ```sh
 cd ~/dotfiles
@@ -75,11 +77,15 @@ homeConfigurations = {
 
 ## 4. ログインシェルを zsh に変更
 
+各 OS の `/etc/shells` に登録されたシステム zsh を使う(ホーム配下の `~/.nix-profile/bin/zsh` は `/etc/shells` へ追記せず使わない)。
+
 ```sh
-chsh -s "$(which zsh)"
+# WSL2 (Ubuntu): 未導入なら先に入れる
+sudo apt install -y zsh
+chsh -s /usr/bin/zsh
 ```
 
-WSL は再起動して反映する。
+macOS は既定のログインシェルが `/bin/zsh` のため変更不要。WSL は再起動して反映する。
 
 ## 5. 初回だけ必要な設定
 
@@ -109,6 +115,8 @@ PC ごとの workspace 一覧は git 管理しない `wezterm/workspace.local.lu
 ```powershell
 wsl -l -v
 ```
+
+`wezterm/appearance.lua` は `JetBrains Mono NL` と `JetBrainsMono Nerd Font` を指定している。同じ表示にする場合は Windows / macOS 側にフォントを導入し、`wezterm ls-fonts` で解決されることを確認する。
 
 ### 1Password SSH Agent
 
@@ -150,11 +158,27 @@ SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock 
   signingkey = ssh-ed25519 <公開鍵>
 ```
 
+### gh
+
+署名専用鍵を `gh ssh-key add` で登録するため、リモート操作マシンの鍵登録より先に認証を済ませておく(`write:ssh_signing_key` スコープが必要)。
+
+```sh
+# 通常のマシン
+gh auth login
+
+# リモート操作マシン(mini PC): 署名鍵の登録権限を含める
+gh auth login --scopes write:ssh_signing_key
+# すでにログイン済みの場合は追加する: gh auth refresh -s write:ssh_signing_key
+```
+
+GitHub.com → HTTPS → Y(git の credential helper として gh を使う) → ブラウザ認証。
+
 ### リモート操作するマシンの commit signing
 
 リモート操作するマシン(mini PC)では 1Password の承認ダイアログを押せないため、署名専用の鍵を作る。
 手元で操作するマシン(ThinkPad、Mac)では作らない。
 GitHub には Signing Key としてだけ登録し、Authentication Key には登録しない。
+すでに `~/.ssh/agent_signing` を作成済みの場合は `gh ssh-key add` から再開できる。
 
 ```sh
 ssh-keygen -t ed25519 -N '' -C "agent-signing@$(hostname)" -f ~/.ssh/agent_signing
@@ -169,14 +193,6 @@ gh ssh-key add ~/.ssh/agent_signing.pub --type signing --title "agent-signing@$(
 [gpg "ssh"]
   program = ssh-keygen
 ```
-
-### gh
-
-```sh
-gh auth login
-```
-
-GitHub.com → HTTPS → Y(git の credential helper として gh を使う) → ブラウザ認証。
 
 ### mise / corepack
 
@@ -233,7 +249,7 @@ installer は共有設定の `~/.claude/settings.json` にも書き戻すため�
 
 全プロジェクトで使うスキルは APM で管理する。
 宣言は `apm/apm.yml` に置き、[skills リポジトリ](https://github.com/aki05162525/skills) のパッケージ(`aki05162525/skills/packages/<名前>`)を ref なしで参照する。
-Claude Code と Codex 向けに `yomiyasu`、explainer 系の5スキル、`eli5` を導入する。
+Claude Code、Codex、Antigravity CLI(`agy`)向けに `yomiyasu`、`tsuzuri`、explainer 系の5スキル、`eli5` を導入する。
 upstream の固定コミットと導入するスキルは skills リポジトリの `packages/<名前>/apm.yml` で管理する。
 用途・追加方法・更新手順は同リポジトリの README を参照する。
 lockfile はマシンごとに `~/.apm/apm.lock.yaml` へ生成され、dotfiles にはコミットしない。
@@ -250,7 +266,7 @@ apm install -g
 ```
 
 その時点の skills リポジトリの `main` が導入される。
-APM は `~/.claude/skills/<名前>/` と `~/.agents/skills/<名前>/` に配置する。
+APM は `~/.claude/skills/<名前>/`、`~/.agents/skills/<名前>/`、`~/.gemini/antigravity-cli/skills/<名前>/` に配置する。Antigravity を入れていないマシンでも配置先は作られるが、害はない。
 `~/.apm/apm_modules/` は APM のキャッシュであり、dotfiles にはコピーしない。
 Home Manager はスキルのリンクを生成しない。
 `apm install` の「dependencies unpinned」の警告は、`main` を参照する方針どおりなので無視してよい。
@@ -268,7 +284,7 @@ apm update -g --yes
 APM 自体は `uv tool install --upgrade apm-cli==<更新先の版>` で更新し、初期導入手順のバージョンも変更する。
 スキルの配置先は直接編集しない。
 
-使うときは「yomiyasu でこの文章を推敲して」と明示する。
+使うときは「yomiyasu でこの文章を推敲して」「tsuzuri で書いて」と明示する。
 付属の検査には Python を使い、任意のフックは今回設定していない。
 explainer 系と eli5 は名前を指定して使う。指定されたスキルの手順で必要な関連スキルも利用できる。起動条件は `agents/AGENTS.md` で定める。
 explainer は `explainer-book`、`first-reader`、`d2-diagram`、`d2-slides` とまとめて導入する。資料作成・検証には Node 24 以上と用途別の依存を別途用意する。
@@ -288,9 +304,10 @@ command -v git gh direnv starship zsh uv trufflehog jq
 
 ```sh
 echo $SHELL
+zsh -lic 'type hms && command -v starship'
 ```
 
-`~/.nix-profile/bin/zsh` が返れば OK。`/bin/bash` などが返る場合は `chsh` が未反映なのでシェルを再起動する。
+WSL2 は `/usr/bin/zsh`、macOS は `/bin/zsh` が返り、新規ログインシェルで `hms` と `starship` が解決すれば OK。`/bin/bash` などが返る場合は `chsh` が未反映なのでシェルを再起動する。
 
 ### mise のランタイム
 
@@ -326,25 +343,25 @@ gh auth status
 git config user.signingkey
 ```
 
-1Password に登録した公開鍵(`ssh-ed25519 ...`)が返れば OK。空の場合は `~/.gitconfig.local` の設定を確認する。
+1Password を使うマシンは公開鍵(`ssh-ed25519 ...`)、リモート操作マシン(mini PC)は `~/.ssh/agent_signing.pub` が返れば OK。空の場合は `~/.gitconfig.local` の設定を確認する。
 
 ### lefthook の git hook
 
 ```sh
-ls .git/hooks/pre-commit
+test -x "$(git -C "$HOME/dotfiles" rev-parse --path-format=absolute --git-path hooks/pre-commit)"
 ```
 
-ファイルが存在すれば OK。存在しない場合は `home-manager switch` を再実行する。
+終了コード 0(実行可能な hook が存在)なら OK。失敗する場合は `home-manager switch` を再実行する。
 
 ### WezTerm 設定
 
-macOS ではリンク先を確認する。
+macOS ではリンク先の到達先を確認する(`mkOutOfStoreSymlink` は Nix store を中継する)。
 
 ```sh
-ls -la ~/.config/wezterm
+test "$HOME/.config/wezterm" -ef "$HOME/dotfiles/wezterm"
 ```
 
-`~/dotfiles/wezterm` への symlink になっていれば OK。
+終了コード 0 なら OK。
 
 WSL2: Windows 側 `~/.wezterm.lua` が生成され、先頭に `WEZTERM_DOTFILES_CONFIG_DIR` が書かれていれば OK。
 

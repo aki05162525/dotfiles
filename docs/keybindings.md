@@ -3,7 +3,7 @@
 このファイルは AI が読むための記録。利用者は読まず、操作を忘れたらチャットで AI に聞く。AI は、質問への答えを必ずチャットの返答に書き、あわせてこのファイルを更新する。
 
 マウスを使わずに操作するために覚えたショートカットと、自分で割り当てたキーを記録する。
-AI に聞いた内容は実際に試してから書く。
+AI に聞いた内容は実際に試してから書く(既定値など実機未確認の参考一覧を載せる場合は、未確認であることを節に明記する)。
 
 ## 方針
 
@@ -60,18 +60,39 @@ AI に聞いた内容は実際に試してから書く。
 | キー | 動作 |
 |---|---|
 | `PgDn` / `PgUp`(HHKB: `Fn+;` / `Fn+'`) | 会話を上下にスクロールする。入力欄にフォーカスがあっても効く |
-| `Ctrl+P` | ファイル名で検索して開く(`filePicker.toggle`) |
-| `Ctrl+Shift+F` | プロジェクト内の文字列を検索する(`projectSearch.toggle`) |
-| `Ctrl+W` | 右側のパネルを閉じる(`rightPanel.close`) |
-| `Ctrl+K` | コマンドパレットを開く(`commandPalette.toggle`) |
-| `Ctrl+U` | 使用量(usage)の画面を開く(`usage.open`)。開いたあとは `C` でコスト、`T` でトークン、`L` で上限を切り替える |
-| `Ctrl+Shift+M` | モデルを切り替える(`modelPicker.toggle`) |
-| `Ctrl+Shift+E` | エフォートを切り替える(`composer.effort`)。相談用スレッドは Sonnet 5.5 + `medium` が目安 |
+| `Ctrl+P` | ファイル名で検索して開く(`filePicker.toggle`、`!terminalFocus` 時のみ) |
+| `Ctrl+Shift+F` | プロジェクト内の文字列を検索する(`projectSearch.toggle`、`!terminalFocus` 時のみ) |
+| `Ctrl+W` | 右側のパネルを閉じる(`rightPanel.close`、`!terminalFocus` 時のみ。ターミナル内では `terminal.close`) |
+| `Ctrl+K` | コマンドパレットを開く(`commandPalette.toggle`、`!terminalFocus` 時のみ) |
+| `Ctrl+U` | 使用量(usage)の画面を開く(`usage.open`、`!terminalFocus` 時のみ)。開いたあとは `C` でコスト、`T` でトークン、`L` で上限を切り替える |
+| `Ctrl+Shift+M` | モデルを切り替える(`modelPicker.toggle`、`!terminalFocus` 時のみ) |
+| `Ctrl+Shift+E` | エフォートを切り替える(`composer.effort`、`!terminalFocus` 時のみ)。相談用スレッドは Sonnet 5.5 + `medium` が目安 |
 | `F6` / `Shift+F6`(HHKB: `Fn+6`) | フォーカスを次 / 前の領域へ移す。開いたファイルをスクロールするときは、これでファイル側へ移してから `PgDn` / `PgUp` |
-| `Ctrl+Shift+P` | 今のスレッドをピン留めする(`thread.pin`) |
-| `Ctrl+1`〜`Ctrl+9` | サイドバーの N 番目のスレッドへ移る(`thread.jump.N`) |
+| `Ctrl+Shift+P` | 今のスレッドをピン留めする(`thread.pin`、`!terminalFocus` 時のみ) |
+| `Ctrl+1`〜`Ctrl+9` | Desktop 版(`isDesktop`)でサイドバーの N 番目のスレッドへ移る(`thread.jump.N`)。モデル選択を開いている間は候補の N 番目を選ぶ(`modelPicker.jump.N`) |
 
 Mac では `Ctrl` の代わりに `Cmd`(設定ファイル上の `mod`)。
+
+## WezTerm
+
+正本は [wezterm/keys.lua](../wezterm/keys.lua) と [wezterm/workspace.lua](../wezterm/workspace.lua)。旧 Zellij 風のキー割り当てを再現している。
+
+| キー | 動作 |
+|---|---|
+| `Ctrl+Shift+C` / `Ctrl+Shift+V` | クリップボードへコピー / 貼り付け |
+| `Alt+h/j/k/l`・`Alt+←/↓/↑/→` | 左 / 下 / 上 / 右のペインへ移動 |
+| `Alt+n` | ペインを上下分割(`SplitVertical`) |
+| `Alt++` / `Alt+=` / `Alt+-` | ペインの高さを上 / 下に 3 調整 |
+| `Alt+[` / `Alt+]` | 前 / 次のタブへ移動 |
+| `Alt+i` / `Alt+o` | 現在のタブを左 / 右へ移動 |
+| `Ctrl+Q` | `pane` モード(1.5 秒タイムアウト: `h/j/k/l`/矢印で移動、`d`/`n` で縦分割、`r` で横分割、`p` で選択、`f`/`z` でズーム、`x` で閉じる、`q`/`Esc`/`Ctrl+Q`/`Ctrl+P` で終了) |
+| `Ctrl+T` | `tab` モード(1.5 秒タイムアウト: `h/k/←/↑` で前タブ、`j/l/↓/→` で次タブ、`n` で新規、`x` で閉じる、`[`/`]` で移動、`Tab` で直前タブ、`1`〜`9` で番号指定、`r` でタブ名変更、`q`/`Esc`/`Ctrl+Q`/`Ctrl+T` で終了) |
+| `Ctrl+N` | `resize` モード(1.5 秒タイムアウト: `h/j/k/l`/矢印/`+`/`=`/`-` でペインサイズ調整、`q`/`Esc`/`Ctrl+Q`/`Ctrl+N` で終了) |
+| `Ctrl+H` | `move` モード(1.5 秒タイムアウト: `h/k/p` で反時計回り、`j/l/n/Tab` で時計回りにペイン回転、`q`/`Esc`/`Ctrl+Q`/`Ctrl+H` で終了) |
+| `Ctrl+S` | コピーモードを開始(`ActivateCopyMode`) |
+| `Ctrl+O` | workspace 選択(`workspace.local.lua` が無ければ WezTerm 既定の workspace ランチャー) |
+
+`Ctrl+Q` / `Ctrl+T` / `Ctrl+N` / `Ctrl+H` / `Ctrl+S` / `Ctrl+O` は WezTerm 側で先に捕捉されるため、ターミナル内のアプリ(`fzf` の `Ctrl+T` 等)には届かない。
 
 ## Chrome
 
