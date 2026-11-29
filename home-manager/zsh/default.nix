@@ -27,7 +27,19 @@
     initContent = ''
       if [[ "$TERM_PROGRAM" == "WezTerm" ]]; then
         function _wezterm_osc7_pwd() {
-          printf '\e]7;file://%s%s\e\\' "$HOST" "$PWD"
+          setopt localoptions nomultibyte
+          local LC_ALL=C i ch hex encoded=""
+          for (( i = 1; i <= $#PWD; i++ )); do
+            ch="''${PWD[i]}"
+            case "$ch" in
+              [A-Za-z0-9._~/-]) encoded+="$ch" ;;
+              *)
+                printf -v hex '%%%02X' $(( #ch & 0xFF ))
+                encoded+="$hex"
+                ;;
+            esac
+          done
+          printf '\e]7;file://%s%s\e\\' "$HOST" "$encoded"
         }
         precmd_functions+=(_wezterm_osc7_pwd)
       fi
@@ -40,17 +52,7 @@
         fi
       }
     '';
-    plugins = [
-      {
-        name = "zsh-autosuggestions";
-        src = pkgs.zsh-autosuggestions;
-        file = "share/zsh-autosuggestions/zsh-autosuggestions.zsh";
-      }
-      {
-        name = "zsh-syntax-highlighting";
-        src = pkgs.zsh-syntax-highlighting;
-        file = "share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh";
-      }
-    ];
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
   };
 }

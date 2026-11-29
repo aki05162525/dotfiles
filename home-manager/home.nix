@@ -27,11 +27,12 @@
   # 変更する場合はリリースノートを参照すること。
   home.stateVersion = "25.11";
 
-  # ~/.local/bin の自己更新 CLI と mise の shims を全シェルの PATH に追加する。
+  # ~/.local/bin の自己更新 CLI、~/.cargo/bin の rustup、mise の shims を PATH に追加する。
   # mise activate は対話シェル専用。shims がないと非対話の git hook で
   # node/pnpm が見つからないため、hm-session-vars.sh 経由で設定する。
   home.sessionPath = [
     "$HOME/.local/bin"
+    "$HOME/.cargo/bin"
     "$HOME/.local/share/mise/shims"
   ];
 
@@ -76,7 +77,7 @@
     (
       export PATH="${pkgs.git}/bin:$PATH"
       dotfiles_dir="${config.home.homeDirectory}/dotfiles"
-      if [ -d "$dotfiles_dir/.git" ]; then
+      if [ -e "$dotfiles_dir/.git" ]; then
         cd "$dotfiles_dir"
         run ${pkgs.lefthook}/bin/lefthook install
       fi

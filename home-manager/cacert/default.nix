@@ -10,7 +10,8 @@ lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
   home.file.".local/share/nix-cacert/ca-bundle.crt".source =
     "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
 
-  # hm-session-vars は .zshenv で読まれ、/etc/zshrc の nix-daemon.sh は
-  # 既に設定済みの NIX_SSL_CERT_FILE を上書きしない。
+  # hm-session-vars は非ログインシェルでは .zshenv、ログインシェルでは .zprofile で読まれ、
+  # /etc/zshrc の nix-daemon.sh は既に設定済みの NIX_SSL_CERT_FILE を上書きしない。
+  # Determinate Nix の既定バンドル更新と macOS での TLS 拒否確認が取れたら撤去を検討する。
   home.sessionVariables.NIX_SSL_CERT_FILE = "$HOME/.local/share/nix-cacert/ca-bundle.crt";
 }

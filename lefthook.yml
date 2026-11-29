@@ -1,7 +1,10 @@
 # 差分のフォーマット・静的解析を pre-commit で実行する。CI は使わない。
 # hook は home-manager switch で登録する(home-manager/home.nix)。
-# ビルド検証は重いため、更新後など必要なときに nix flake check を実行する。
-# 秘密情報の検査も必要なときに trufflehog filesystem --no-update . を実行する。
+# ビルド検証や回帰テストは重いため、更新後など必要なときに手動実行する:
+#   nix flake check
+#   python3 tests/test_wezterm_activation.py
+# 秘密情報の検査も必要なときに trufflehog filesystem . を実行する
+# (Nix 版はラッパーで --no-update が自動付与されるため重ねない)。
 
 pre-commit:
   parallel: true
@@ -15,3 +18,7 @@ pre-commit:
     stylua:
       glob: "*.lua"
       run: stylua --check {staged_files}
+    # home-manager/zed/settings.json は JSONC(// コメント付き)のため対象外にする。
+    claude-settings-json:
+      glob: "home-manager/claude-code/*.json"
+      run: sh -c 'for f in "$@"; do jq -e -s "length == 1 and (.[0] | type == \"object\")" "$f" > /dev/null || exit 1; done' -- {staged_files}
