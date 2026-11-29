@@ -8,11 +8,13 @@ author: aki05162525
 targets:
   - claude
   - codex
+  - antigravity
 dependencies:
   apm:
     - aki05162525/skills/packages/yomiyasu
     - aki05162525/skills/packages/explainer
     - aki05162525/skills/packages/eli5
+    - aki05162525/skills/packages/tsuzuri
   mcp: []
 includes: auto
 scripts: {}
