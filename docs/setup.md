@@ -194,10 +194,10 @@ gh ssh-key add ~/.ssh/agent_signing.pub --type signing --title "agent-signing@$(
   program = ssh-keygen
 ```
 
-### mise / corepack
+### mise / pnpm
 
 `mise` 本体と設定は Nix 管理。Node / Go などの実体は `mise install` で入れる。
-`pnpm` は Nix では固定せず、Node 同梱の corepack に任せる。
+`pnpm` 本体も mise のグローバル設定で入れる。プロジェクトごとの版は `package.json` の `packageManager` を pnpm 自身が読んで切り替える。
 
 ```sh
 mise install
@@ -206,8 +206,7 @@ mise current
 pnpm --version
 ```
 
-mise の `settings.node.corepack = true` で Node のインストール時に corepack を有効化するため、通常は手動の `corepack enable pnpm` は不要。
-既存の Node で pnpm が見つからない場合は `corepack enable pnpm` を実行する。
+corepack は使わない(Node 25 から同梱されない)。
 
 詳しい役割分担は [ツール管理の役割分担](./tool-management.md) を参照。
 

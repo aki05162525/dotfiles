@@ -20,7 +20,7 @@ dotfiles/
 │  └─ test_wezterm_activation.py # Windows 側に書き込まない activation の回帰テスト
 ├─ docs/
 │  ├─ setup.md            # 別マシンでのセットアップ手順
-│  ├─ tool-management.md  # Nix / mise / corepack 等のレイヤー構造
+│  ├─ tool-management.md  # Nix / mise / pnpm 等のレイヤー構造
 │  ├─ emudhra-ca-incident.md # eMudhra 中間CA 漏洩(2026-10)の対応手順
 │  └─ keybindings.md      # マウスを使わない操作のショートカット記録
 ├─ agents/                # 全プロジェクト共通の AI CLI 指示(実体)
@@ -86,8 +86,9 @@ dotfiles/
     enable = true;
     enableZshIntegration = true;
     globalConfig.tools = {
-      node = "24";
+      node = "26";
       go = "1.26";
+      pnpm = "latest";
     };
   };
 }
@@ -213,7 +214,7 @@ nix fmt
 - Nix (Home Manager): グローバルCLI(git, gh, mise, direnv, starship, jq, ripgrep, apm-cli など)
 - WezTerm: Windows / macOS のターミナルアプリ。設定実体は `wezterm/` で管理し、`home-manager switch` の activation で各 OS へ反映する(WSL2 は Windows 側へコピー、macOS は symlink)
 - mise: Node, Go など言語ランタイムのバージョン管理(プロジェクト別の `.tool-versions` 対応)
-- corepack (Node 同梱): pnpm, yarn のバージョン管理(`package.json` の `packageManager` フィールド)
+- pnpm: 本体は mise のグローバルで導入し、プロジェクトごとの版は `package.json` の `packageManager` を pnpm 自身が読んで切り替える(corepack は使わない)
 - direnv: プロジェクト別の環境変数(`.envrc`)
 
 Claude Code / codex / gemini などの AI CLI は自己更新するため Nix 管理しない(read-only な Nix store と相性が悪い)。`~/.local/bin/claude` のような形で公式インストーラに任せる。

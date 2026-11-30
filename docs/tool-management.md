@@ -1,6 +1,6 @@
 # ツール管理の役割分担
 
-Nix は共通 CLI、mise は言語ランタイム、corepack は pnpm / yarn を管理する。
+Nix は共通 CLI、mise は言語ランタイムと pnpm 本体を管理し、プロジェクトの pnpm の版は pnpm 自身が切り替える。
 
 ## 全体像
 
@@ -10,10 +10,10 @@ Nix (Home Manager)
   │   └─ 全プロジェクト共通の Agent Skills(宣言: apm/apm.yml)
   └─ mise本体, 各種CLI(git, gh, direnv, starship, jq, ...) を管理
       └─ mise
-          └─ Node, Go など言語ランタイムのバージョンを管理
-              └─ corepack (Nodeに同梱)
-                  └─ pnpm, yarn のバージョンを管理
-                      └─ pnpm install / npm install
+          ├─ Node, Go など言語ランタイムのバージョンを管理
+          └─ pnpm 本体
+              └─ package.json の packageManager の版に自分で切り替える
+                  └─ pnpm install
                           └─ プロジェクト依存パッケージ
 ```
 
@@ -23,7 +23,7 @@ Nix (Home Manager)
 |---|---|---|---|
 | Nix (Home Manager) | グローバルCLIツールの導入と設定の宣言的管理 | mise本体, git, gh, direnv, starship など | `~/dotfiles/home-manager/` |
 | mise | 言語ランタイムのバージョン管理 | Node, Go, Python, Terraform など | グローバル: `~/.config/mise/config.toml` ([`home-manager/mise/default.nix`](../home-manager/mise/default.nix) から Nix 管理) / プロジェクト: `.tool-versions` |
-| corepack | pnpm / yarn のバージョン管理 | pnpm, yarn のバージョン | プロジェクトの `package.json` の `packageManager` フィールド |
+| pnpm (`manage-package-manager-versions`) | プロジェクトごとの pnpm のバージョン切替 | pnpm のバージョン | プロジェクトの `package.json` の `packageManager` フィールド |
 | direnv | プロジェクト別の環境変数 | DATABASE_URL, API_KEY など | プロジェクトの `.envrc` |
 | APM (本体は Nix で導入) | 共通 Agent Skills | 全プロジェクト共通スキル | 宣言: `apm/apm.yml` / 導入先: `~/.claude/skills/`・`~/.agents/skills/`・`~/.gemini/antigravity-cli/skills/` |
 | 各パッケージマネージャ (pnpm, npm, cargo, go等) | プロジェクト依存ライブラリ | npm パッケージ, crate など | プロジェクトの `package.json`, `Cargo.toml` など |
@@ -36,7 +36,9 @@ Nix (Home Manager)
 
 ### pnpm
 
-corepack に任せる。`package.json` の `packageManager` でバージョンを揃え、lock file の不要な差分を防ぐ。Nix で固定すると、この自動切替を妨げる。
+本体はグローバルの mise で入れ、プロジェクトごとの版は `package.json` の `packageManager` で揃える。pnpm 10 は `manage-package-manager-versions` が既定で有効で、`packageManager` の版を自分でダウンロードして切り替える。これで lock file の不要な差分を防ぐ。
+
+corepack は使わない。Node 25 から Node に同梱されなくなり、Node の版を入れるたびに別途入れる必要があるため。yarn は使わない。
 
 ### Node
 
