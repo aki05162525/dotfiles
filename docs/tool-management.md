@@ -6,6 +6,8 @@ Nix は共通 CLI、mise は言語ランタイム、corepack は pnpm / yarn を
 
 ```
 Nix (Home Manager)
+  ├─ APM 本体
+  │   └─ 全プロジェクト共通の Agent Skills(宣言: apm/apm.yml)
   └─ mise本体, 各種CLI(git, gh, direnv, starship, jq, ...) を管理
       └─ mise
           └─ Node, Go など言語ランタイムのバージョンを管理
@@ -23,7 +25,7 @@ Nix (Home Manager)
 | mise | 言語ランタイムのバージョン管理 | Node, Go, Python, Terraform など | グローバル: `~/.config/mise/config.toml` ([`home-manager/mise/default.nix`](../home-manager/mise/default.nix) から Nix 管理) / プロジェクト: `.tool-versions` |
 | corepack | pnpm / yarn のバージョン管理 | pnpm, yarn のバージョン | プロジェクトの `package.json` の `packageManager` フィールド |
 | direnv | プロジェクト別の環境変数 | DATABASE_URL, API_KEY など | プロジェクトの `.envrc` |
-| uv tool / APM | Python CLI / 共通 Agent Skills | `apm-cli`、全プロジェクト共通スキル | 宣言: `apm/apm.yml` / 導入先: `~/.claude/skills/`・`~/.agents/skills/`・`~/.gemini/antigravity-cli/skills/` |
+| APM (本体は Nix で導入) | 共通 Agent Skills | 全プロジェクト共通スキル | 宣言: `apm/apm.yml` / 導入先: `~/.claude/skills/`・`~/.agents/skills/`・`~/.gemini/antigravity-cli/skills/` |
 | 各パッケージマネージャ (pnpm, npm, cargo, go等) | プロジェクト依存ライブラリ | npm パッケージ, crate など | プロジェクトの `package.json`, `Cargo.toml` など |
 
 ## なぜこの構造か

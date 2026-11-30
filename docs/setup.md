@@ -12,7 +12,7 @@ Home Manager (flake構成) を使う。`flake.nix` の `homeConfigurations` に 
 
 次のツールと設定は Home Manager で導入する。
 
-- CLI: `git`, `gh`, `awscli2`(`aws`), `jq`, `ripgrep`, `uv`, `trufflehog`, `supabase`, `op`, `herdr`, `mpg123`
+- CLI: `git`, `gh`, `awscli2`(`aws`), `jq`, `ripgrep`, `uv`, `trufflehog`, `apm`, `supabase`, `op`, `herdr`, `mpg123`
 - Linux 専用: `net-tools`, `wsl-open`
 - shell: `zsh`, `starship`, `fzf`, `direnv`
 - 開発補助: `mise`, `lefthook`, `shellcheck`, `stylua`, `nixfmt`
@@ -254,12 +254,12 @@ upstream の固定コミットと導入するスキルは skills リポジトリ
 用途・追加方法・更新手順は同リポジトリの README を参照する。
 lockfile はマシンごとに `~/.apm/apm.lock.yaml` へ生成され、dotfiles にはコミットしない。
 
-新しいマシンでは、uv が利用可能になった後に以下を実行する。
+APM 本体は Home Manager(`home.nix` の `home.packages`)で導入する。
+新しいマシンでは、`home-manager switch` の後に以下を実行する。
 `~/.apm/` に既存の設定がある場合は、コピーする前に差分を確認して必要な依存を統合する。
 ホームディレクトリを信頼済みプロジェクトにする必要はない。
 
 ```sh
-uv tool install apm-cli==0.35.0
 mkdir -p ~/.apm
 cp ~/dotfiles/apm/apm.yml ~/.apm/
 apm install -g
@@ -281,7 +281,7 @@ apm update -g --yes
 
 パッケージを追加・削除するときだけ `apm/apm.yml` を変更する。
 `~/.apm/apm.yml` で `apm install -g` か `apm uninstall -g aki05162525/skills/packages/<名前>` を実行し、`cp ~/.apm/apm.yml ~/dotfiles/apm/` で保存してコミットする。
-APM 自体は `uv tool install --upgrade apm-cli==<更新先の版>` で更新し、初期導入手順のバージョンも変更する。
+APM 自体の版は `flake.lock` の nixpkgs に従い、`nix flake update` と `home-manager switch` で更新する。
 スキルの配置先は直接編集しない。
 
 使うときは「yomiyasu でこの文章を推敲して」「tsuzuri で書いて」と明示する。
@@ -295,7 +295,7 @@ explainer は `explainer-book`、`first-reader`、`d2-diagram`、`d2-slides` と
 ### Nix 管理のツール
 
 ```sh
-command -v git gh direnv starship zsh uv trufflehog jq
+command -v git gh direnv starship zsh uv apm trufflehog jq
 ```
 
 全て `~/.nix-profile/bin/` 以下のパスになっていることを確認する。

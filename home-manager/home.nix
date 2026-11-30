@@ -53,6 +53,7 @@
       gh
       awscli2
       uv
+      apm-cli # 共通 Agent Skills の導入(宣言は apm/apm.yml)
       trufflehog
       jq
       ripgrep

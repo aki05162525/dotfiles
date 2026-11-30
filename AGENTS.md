@@ -182,7 +182,7 @@ Claude Code / Codex の信頼(trust)は、自分が管理するリポジトリ�
 
 ## AI CLI skills の管理
 
-全プロジェクト共通のスキルは APM で導入し、宣言を `apm/apm.yml` で管理する。
+全プロジェクト共通のスキルは APM で導入し、宣言を `apm/apm.yml` で管理する。APM 本体(`apm-cli`)は `home.nix` の `home.packages` で Nix 管理する。
 `apm/apm.yml` は [aki05162525/skills](https://github.com/aki05162525/skills) のパッケージを ref なし(`main`)で参照する。upstream の固定コミットは skills リポジトリ側で管理するため、スキルの更新で dotfiles は変わらない。
 lockfile(`~/.apm/apm.lock.yaml`)はマシンごとに APM が書き換えるので、dotfiles にコミットしない。
 実行用の manifest は `~/.apm/` にコピーする。APM が更新するため、読み取り専用の Nix store へのリンクにしない。
@@ -210,7 +210,7 @@ nix fmt
 
 詳細は [docs/tool-management.md](docs/tool-management.md) を参照。
 
-- Nix (Home Manager): グローバルCLI(git, gh, mise, direnv, starship, jq, ripgrep など)
+- Nix (Home Manager): グローバルCLI(git, gh, mise, direnv, starship, jq, ripgrep, apm-cli など)
 - WezTerm: Windows / macOS のターミナルアプリ。設定実体は `wezterm/` で管理し、`home-manager switch` の activation で各 OS へ反映する(WSL2 は Windows 側へコピー、macOS は symlink)
 - mise: Node, Go など言語ランタイムのバージョン管理(プロジェクト別の `.tool-versions` 対応)
 - corepack (Node 同梱): pnpm, yarn のバージョン管理(`package.json` の `packageManager` フィールド)
