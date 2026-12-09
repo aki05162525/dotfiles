@@ -63,3 +63,5 @@ Home Manager は `~/.local/bin` の PATH 設定を管理する。
 ### Rust
 
 cargo / rustc は Rust 公式の rustup で管理する。`stable` / `nightly` の切替や `rust-analyzer` との連携も rustup に任せる。
+
+全プロジェクト共通の `~/.cargo/config.toml` と sccache は [`home-manager/cargo/default.nix`](../home-manager/cargo/default.nix) で管理する。エージェントが worktree ごとに同時にビルドしてもディスクが詰まらないよう、1 回のビルドの並列数を 6 に抑え、dev / test のデバッグ情報を行番号だけにし、依存クレートのコンパイル結果を sccache(上限 30 GiB、`~/.cache/sccache`)で共有する。`~/.cargo/config.toml` は読み取り専用の Nix symlink なので、変更はこのファイルで行う。

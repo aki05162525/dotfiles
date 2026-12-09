@@ -19,6 +19,7 @@
     ./claude-code
     ./zed
     ./cacert
+    ./cargo
   ];
 
   # username / homeDirectory は flake.nix で注入される

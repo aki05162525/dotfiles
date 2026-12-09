@@ -35,6 +35,7 @@ dotfiles/
 │  ├─ zed/                # ~/.config/zed/settings.json の実体(working copy へ symlink)
 │  ├─ herdr/
 │  ├─ cacert/
+│  ├─ cargo/default.nix  # ~/.cargo/config.toml(並列数・デバッグ情報)と sccache
 │  ├─ direnv/default.nix
 │  ├─ fzf/default.nix
 │  ├─ git/default.nix
