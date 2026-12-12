@@ -5,6 +5,7 @@ let
   # 修正を含む 2026.12.6 を先に入れる。nixpkgs が 2026.12.2 以上になったら
   # (NixOS/nixpkgs#599762 または #597104 のマージ後)この let ごと削除し、標準パッケージに戻す。
   # 上書きした版はバイナリキャッシュがないため手元でビルドされる。
+  # テストのビルドは本体と同じくらい時間がかかり、メモリ 15GB のマシンで OOM になったため doCheck = false にする。
   mise = pkgs.mise.overrideAttrs (
     finalAttrs: old: {
       version = "2026.12.6";
@@ -18,7 +19,8 @@ let
         inherit (finalAttrs) pname version src;
         hash = "sha256-G3mzWcUTevz0fgkYBnFP1Ne/thOS/5RKUTL2pWTD1lY=";
       };
-      # nixpkgs#599762 と同じく、2026.12.x で sandbox 内では通らないテストを除外する。
+      doCheck = false;
+      # nixpkgs#599762 と同じく、2026.12.x で sandbox 内では通らないテストを除外する(doCheck を戻すとき用)。
       checkFlags = old.checkFlags ++ [
         "--skip"
         "backend::cargo::native_binstall::tests::cargo_registry_config_sends_the_install_to_cargo"
